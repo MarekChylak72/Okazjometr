@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>OKAZJOMETR</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--muted:#9aabc1;--txt:#f2f6fc;--green:#32c58a;--red:#ff7272;--blue:#6ea8ff}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101827,#0b1220 260px);color:var(--txt);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+    main{max-width:760px;margin:auto;padding:20px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 20px}
+    h1{font-size:25px;letter-spacing:.08em;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+    .pill{border:1px solid #27634f;color:#8ef0c3;border-radius:99px;padding:6px 10px;font-size:12px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}.stat,.panel,.deal{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+    .stat{padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{font-size:20px;display:block;margin-top:4px}
+    .panel{padding:16px;margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}
+    label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+    input,select,textarea{width:100%;border:1px solid var(--line);background:#0b1422;color:var(--txt);border-radius:10px;padding:12px;font:inherit;min-width:0}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:11px;padding:12px 15px;background:var(--green);color:#062217;font-weight:750;font-size:14px;cursor:pointer}
+    .btn.secondary{background:#26364d;color:var(--txt)}.btn.danger{background:#482a35;color:#ffd9df}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .hint{font-size:12px;color:var(--muted);line-height:1.5}.deal{padding:14px;margin:10px 0}.dealhead{display:flex;justify-content:space-between;gap:12px}.deal h3{margin:0 0 4px;font-size:15px}.meta{color:var(--muted);font-size:12px}
+    .profit{font-size:20px;font-weight:800;color:var(--green);white-space:nowrap}.bad{color:var(--red)}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:11px;color:#c5d5e9;margin:8px 5px 0 0}
+    .empty{color:var(--muted);text-align:center;padding:24px 10px}.score{font-weight:750;color:#9dc2ff}.dealfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+    a{color:#9dc2ff;overflow-wrap:anywhere}.smallbtn{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+    @media(max-width:430px){.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:17px}.grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><h1>OKAZJOMETR</h1><div class="sub">Twój półautomatyczny łowca okazji</div></div>
+    <span class="pill">MVP • etap 1</span>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><small>W bazie</small><b id="count">0</b></div>
+    <div class="stat"><small>Opłacalne</small><b id="good">0</b></div>
+    <div class="stat"><small>Potencjalny zysk</small><b id="sum">0 zł</b></div>
+  </section>
+
+  <section class="panel">
+    <h2>Dodaj znalezioną ofertę</h2>
+    <form id="dealForm">
+      <label for="name">Nazwa produktu *</label><input id="name" required maxlength="100" placeholder="np. wkrętarka Bosch GSR">
+      <div class="grid">
+        <div><label for="market">Platforma</label><select id="market"><option>Allegro</option><option>OLX</option><option>Vinted</option><option>Inna</option></select></div>
+        <div><label for="condition">Stan</label><select id="condition"><option value="1">Nowy</option><option value="0.9" selected>Bardzo dobry</option><option value="0.75">Dobry</option><option value="0.5">Do naprawy / niepewny</option></select></div>
+      </div>
+      <div class="grid">
+        <div><label for="buy">Cena zakupu (zł) *</label><input id="buy" type="number" min="0" max="200" step="0.01" required placeholder="np. 100"></div>
+        <div><label for="sell">Szacowana odsprzedaż (zł) *</label><input id="sell" type="number" min="0" step="0.01" required placeholder="np. 185"></div>
+      </div>
+      <div class="grid">
+        <div><label for="costs">Pozostałe koszty (zł)</label><input id="costs" type="number" min="0" step="0.01" value="0"></div>
+        <div><label for="link">Link do oferty</label><input id="link" type="url" placeholder="https://..."></div>
+      </div>
+      <label for="notes">Uwagi / porównanie cen</label><textarea id="notes" rows="2" placeholder="Np. podobne sprzedane sztuki, kompletność, wady..."></textarea>
+      <div class="actions"><button class="btn" type="submit">Oblicz i zapisz okazję</button><button class="btn secondary" type="button" id="notify">Włącz powiadomienia</button></div>
+      <p class="hint">Limit zakupu: 200 zł. Filtr startowy: minimum 40 zł zysku netto i ROI 30%. Szacowaną cenę odsprzedaży wpisuj na podstawie porównywalnych ofert, najlepiej faktycznie sprzedanych.</p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Zapisane okazje</h2>
+    <div class="grid">
+      <div><label for="filter">Pokaż</label><select id="filter"><option value="all">Wszystkie</option><option value="good">Spełniają próg</option><option value="review">Do sprawdzenia</option></select></div>
+      <div><label for="sort">Sortuj</label><select id="sort"><option value="score">Najwyższa ocena</option><option value="profit">Największy zysk</option><option value="newest">Najnowsze</option></select></div>
+    </div>
+    <div id="deals"><div class="empty">Nie ma jeszcze ofert. Dodaj pierwszą powyżej.</div></div>
+    <div class="actions"><button class="btn secondary" id="export">Eksportuj CSV</button><button class="btn danger" id="clear">Usuń wszystkie</button></div>
+  </section>
+  <p class="hint">Dane zapisują się lokalnie w tej przeglądarce na tym urządzeniu. Wersja MVP nie pobiera jeszcze ofert automatycznie z Allegro, OLX ani Vinted. Powiadomienia w tej wersji służą do potwierdzenia znalezienia dobrej okazji podczas pracy z aplikacją; automatyczne alerty w tle wymagają podłączenia serwera i źródeł ofert.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='okazjometr_deals_v1';
+let deals=JSON.parse(localStorage.getItem(KEY)||'[]');
+const money=n=>(Number(n)||0).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+function calc(d){
+ const profit=d.sell-d.buy-d.costs;
+ const roi=d.buy>0?profit/d.buy*100:0;
+ let score=0;
+ score+=Math.min(35,Math.max(0,profit/40*35));
+ score+=Math.min(30,Math.max(0,roi/30*30));
+ score+=d.condition*15;
+ score+=d.link?10:0;
+ score+=d.notes.trim()?5:0;
+ score+=d.buy<=200?5:0;
+ return {profit,roi,score:Math.round(Math.min(100,score)),good:d.buy<=200&&profit>=40&&roi>=30};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(deals));render()}
+function render(){
+ $('count').textContent=deals.length;
+ $('good').textContent=deals.filter(d=>calc(d).good).length;
+ $('sum').textContent=money(deals.reduce((s,d)=>s+Math.max(0,calc(d).profit),0));
+ let arr=[...deals], f=$('filter').value, sort=$('sort').value;
+ if(f==='good')arr=arr.filter(d=>calc(d).good);
+ if(f==='review')arr=arr.filter(d=>!calc(d).good);
+ arr.sort((a,b)=>sort==='profit'?calc(b).profit-calc(a).profit:sort==='newest'?b.created-a.created:calc(b).score-calc(a).score);
+ $('deals').innerHTML=arr.length?'':'<div class="empty">Brak ofert w tym widoku.</div>';
+ arr.forEach(d=>{
+  const c=calc(d), el=document.createElement('article');el.className='deal';
+  const safeLink=d.link?`<a href="${encodeURI(d.link)}" target="_blank" rel="noopener">Otwórz ofertę ↗</a>`:'<span class="meta">Brak linku</span>';
+  el.innerHTML=`<div class="dealhead"><div><h3></h3><div class="meta">${d.market} • ${new Date(d.created).toLocaleString('pl-PL')}</div></div><div class="profit ${c.profit<0?'bad':''}">${c.profit>=0?'+':''}${money(c.profit)}</div></div>
+  <div class="meta">Zakup: ${money(d.buy)} • Odsprzedaż: ${money(d.sell)} • Koszty: ${money(d.costs)} • ROI: ${c.roi.toFixed(1)}%</div>
+  <span class="tag">${c.good?'SPEŁNIA PRÓG':'DO WERYFIKACJI'}</span><span class="tag">Ocena: ${c.score}/100</span><span class="tag">Stan: ${d.conditionLabel}</span>
+  <div class="dealfoot"><div>${safeLink}</div><button class="smallbtn" data-del="${d.id}">Usuń</button></div>
+  ${d.notes?`<p class="hint"></p>`:''}`;
+  el.querySelector('h3').textContent=d.name;
+  if(d.notes)el.querySelector('.hint').textContent=d.notes;
+  el.querySelector('[data-del]').onclick=()=>{deals=deals.filter(x=>x.id!==d.id);save()};
+  $('deals').appendChild(el);
+ });
+}
+$('dealForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const d={id:crypto.randomUUID(),name:$('name').value.trim(),market:$('market').value,condition:Number($('condition').value),conditionLabel:$('condition').selectedOptions[0].text,buy:Number($('buy').value),sell:Number($('sell').value),costs:Number($('costs').value||0),link:$('link').value.trim(),notes:$('notes').value.trim(),created:Date.now()};
+ if(d.buy>200){alert('Limit ceny zakupu w tym etapie wynosi 200 zł.');return}
+ deals.unshift(d);save();e.target.reset();$('costs').value='0';
+ const c=calc(d);
+ if(c.good && 'Notification' in window && Notification.permission==='granted') new Notification('OKAZJOMETR: potencjalna okazja',{body:`${d.name}: szacowany zysk ${money(c.profit)}, ROI ${c.roi.toFixed(1)}%. Sprawdź ofertę i stan produktu.`});
+});
+$('notify').onclick=async()=>{
+ if(!('Notification'in window)){alert('Ta przeglądarka nie obsługuje powiadomień.');return}
+ const p=await Notification.requestPermission();
+ alert(p==='granted'?'Powiadomienia zostały włączone.':'Nie przyznano zgody na powiadomienia.');
+};
+$('filter').onchange=render;$('sort').onchange=render;
+$('clear').onclick=()=>{if(confirm('Usunąć wszystkie zapisane okazje?')){deals=[];save()}};
+$('export').onclick=()=>{
+ const rows=[['Produkt','Platforma','Zakup','Odsprzedaż','Koszty','Zysk','ROI','Ocena','Link','Uwagi'],...deals.map(d=>{const c=calc(d);return[d.name,d.market,d.buy,d.sell,d.costs,c.profit,c.roi.toFixed(1),c.score,d.link,d.notes]})];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='okazjometr-oferty.csv';a.click();URL.revokeObjectURL(a.href);
+};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
